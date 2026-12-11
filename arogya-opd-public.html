@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#3d1a34" />
+    <meta name="description" content="Arogya OPD — public demo for booking hospital OPD appointments. Bookings are saved only in your browser." />
+    <link rel="icon" href="data:," />
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Arogya OPD","short_name":"Arogya OPD","start_url":".","display":"standalone","background_color":"%23f5efe3","theme_color":"%233d1a34","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%233d1a34%27/%3E%3Cpath d=%27M50 22v56M22 50h56%27 stroke=%27%23d99a55%27 stroke-width=%2714%27 stroke-linecap=%27round%27/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}' />
+    <title>Arogya OPD Public</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f5efe3;
+        --bg-soft: #efe6d3;
+        --surface: #fffdf7;
+        --surface-2: #faf4e7;
+        --ink: #2c1a28;
+        --ink-soft: #5c4a55;
+        --muted: #8a7681;
+        --plum: #5b2a4e;
+        --plum-deep: #3d1a34;
+        --plum-tint: #efe3ec;
+        --copper: #a8641f;
+        --copper-bright: #c07c2c;
+        --copper-tint: #f7e8d2;
+        --line: #ddd0ba;
+        --line-strong: #c9b48f;
+        --good: #2e7d4f;
+        --good-tint: #e2efe4;
+        --bad: #b3382e;
+        --bad-tint: #f9e6e2;
+        --warn: #9a6a12;
+        --warn-tint: #f8eed3;
+        --shadow: 0 10px 30px rgba(61, 26, 52, .10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1c1019;
+          --bg-soft: #251722;
+          --surface: #2b1a26;
+          --surface-2: #33202e;
+          --ink: #f2e8d8;
+          --ink-soft: #cdb9c2;
+          --muted: #a58d99;
+          --plum: #c99bbe;
+          --plum-deep: #170b14;
+          --plum-tint: #3d2436;
+          --copper: #d99a55;
+          --copper-bright: #e8b06e;
+          --copper-tint: #3d2c1a;
+          --line: #4a3542;
+          --line-strong: #6b4e5e;
+          --good: #7cc79b;
+          --good-tint: #1f3527;
+          --bad: #ef9a8f;
+          --bad-tint: #3d211d;
+          --warn: #e3c06a;
+          --warn-tint: #3a3018;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      .serif { font-family: "EB Garamond", Georgia, serif; }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- Masthead ---------- */
+      header.masthead {
+        border-bottom: 3px double var(--copper);
+        padding: 26px 0 18px;
+        margin-bottom: 18px;
+      }
+      .masthead-top {
+        display: flex; flex-wrap: wrap; gap: 14px;
+        align-items: flex-end; justify-content: space-between;
+      }
+      h1.brand {
+        font-family: "EB Garamond", Georgia, serif;
+        font-weight: 700; font-size: clamp(2rem, 6vw, 2.9rem);
+        line-height: 1.02; margin: 0; color: var(--plum-deep);
+        letter-spacing: .01em;
+      }
+      @media (prefers-color-scheme: dark) { h1.brand { color: var(--ink); } }
+      h1.brand .cross { color: var(--copper); }
+      .tagline { margin: 6px 0 0; color: var(--ink-soft); font-size: .98rem; max-width: 46ch; }
+      .lang-box { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+      .lang-box label { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--copper); }
+      select, input[type="text"], input[type="number"], input[type="tel"], input[type="password"] {
+        font: inherit; color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        border-radius: 9px; padding: 8px 11px; width: 100%;
+      }
+      select:focus, input:focus { outline: 2px solid var(--copper); outline-offset: 1px; border-color: var(--copper); }
+
+      .note {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: var(--copper-tint);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 12px 14px; font-size: .92rem; color: var(--ink);
+        margin-bottom: 20px;
+      }
+      .note svg { flex: none; margin-top: 2px; }
+      .note p { margin: 0; }
+
+      /* ---------- Tabs ---------- */
+      nav.tabs {
+        display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px;
+      }
+      nav.tabs button {
+        flex: 1 1 auto;
+        font: inherit; font-weight: 600; font-size: .95rem;
+        padding: 10px 14px; min-height: 44px;
+        background: var(--surface); color: var(--ink-soft);
+        border: 1px solid var(--line-strong); border-radius: 999px;
+        cursor: pointer;
+      }
+      nav.tabs button[aria-selected="true"] {
+        background: var(--plum-deep); color: #f7ecd9; border-color: var(--plum-deep);
+      }
+      @media (prefers-color-scheme: dark) {
+        nav.tabs button[aria-selected="true"] { background: var(--copper); color: #241305; border-color: var(--copper); }
+      }
+
+      section.view { display: none; }
+      section.view.active { display: block; }
+      h2.view-title {
+        font-family: "EB Garamond", Georgia, serif;
+        font-size: 1.65rem; font-weight: 600; margin: 0 0 4px; color: var(--plum-deep);
+      }
+      @media (prefers-color-scheme: dark) { h2.view-title { color: var(--ink); } }
+      .view-sub { color: var(--ink-soft); margin: 0 0 18px; font-size: .95rem; }
+
+      /* ---------- Form ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .grid .full { grid-column: 1 / -1; }
+      @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+      .field label {
+        display: block; font-size: .8rem; font-weight: 700;
+        letter-spacing: .06em; text-transform: uppercase;
+        color: var(--plum); margin-bottom: 5px;
+      }
+      @media (prefers-color-scheme: dark) { .field label { color: var(--copper-bright); } }
+      .field .hint { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+      .doctor-meta { font-size: .9rem; color: var(--ink-soft); margin-top: 6px; min-height: 1.3em; }
+      .doctor-meta strong { color: var(--copper); }
+
+      .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      @media (max-width: 560px) { .slots { grid-template-columns: 1fr; } }
+      .slot {
+        position: relative; display: block; cursor: pointer;
+        border: 1px solid var(--line-strong); border-radius: 11px;
+        padding: 12px 13px; background: var(--surface-2);
+        min-height: 44px;
+      }
+      .slot input { position: absolute; opacity: 0; pointer-events: none; }
+      .slot .slot-name { font-weight: 700; font-size: 1rem; display: block; }
+      .slot .slot-time { font-size: .83rem; color: var(--ink-soft); display: block; }
+      .slot .slot-left { font-size: .83rem; color: var(--good); font-weight: 600; display: block; margin-top: 3px; }
+      .slot.checked { border-color: var(--copper); background: var(--copper-tint); box-shadow: inset 0 0 0 1px var(--copper); }
+      .slot.full { opacity: .55; cursor: not-allowed; }
+      .slot.full .slot-left { color: var(--bad); }
+
+      .btn {
+        font: inherit; font-weight: 700; cursor: pointer;
+        border-radius: 10px; padding: 11px 20px; min-height: 46px;
+        border: 1px solid transparent;
+      }
+      .btn-primary { background: var(--plum-deep); color: #f7ecd9; width: 100%; font-size: 1.02rem; }
+      .btn-primary:hover { background: var(--plum); }
+      .btn-primary:disabled { opacity: .55; cursor: wait; }
+      @media (prefers-color-scheme: dark) { .btn-primary { background: var(--copper); color: #241305; } .btn-primary:hover { background: var(--copper-bright); } }
+      .btn-ghost { background: transparent; color: var(--plum); border-color: var(--line-strong); }
+      @media (prefers-color-scheme: dark) { .btn-ghost { color: var(--copper-bright); } }
+      .btn-small { padding: 7px 13px; min-height: 38px; font-size: .88rem; border-radius: 8px; }
+      .btn-danger { background: transparent; color: var(--bad); border-color: var(--bad); }
+      .btn-good { background: var(--good); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-good { color: #0d2317; } }
+
+      .form-error {
+        display: none; background: var(--bad-tint); color: var(--bad);
+        border: 1px solid var(--bad); border-radius: 10px;
+        padding: 10px 13px; font-size: .93rem; font-weight: 600; margin-bottom: 14px;
+      }
+      .form-error.show { display: block; }
+      .form-ok {
+        display: none; background: var(--good-tint); color: var(--good);
+        border: 1px solid var(--good); border-radius: 10px;
+        padding: 10px 13px; font-size: .93rem; font-weight: 600; margin-bottom: 14px;
+      }
+      .form-ok.show { display: block; }
+
+      /* ---------- Ticket ---------- */
+      .ticket-wrap { display: none; margin-top: 20px; }
+      .ticket-wrap.show { display: block; }
+      .ticket {
+        background: var(--surface);
+        border: 1.5px solid var(--plum-deep);
+        border-radius: var(--radius);
+        overflow: hidden; box-shadow: var(--shadow);
+      }
+      @media (prefers-color-scheme: dark) { .ticket { border-color: var(--copper); } }
+      .ticket-head {
+        background: var(--plum-deep); color: #f7ecd9;
+        padding: 13px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      }
+      @media (prefers-color-scheme: dark) { .ticket-head { background: var(--copper); color: #241305; } }
+      .ticket-head .t-title { font-family: "EB Garamond", Georgia, serif; font-size: 1.25rem; font-weight: 600; }
+      .ticket-body { padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 16px; }
+      @media (max-width: 560px) { .ticket-body { grid-template-columns: 1fr; } }
+      .ticket dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 16px; }
+      .ticket dt { font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+      .ticket dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+      .token-box {
+        text-align: center; border: 2px dashed var(--copper); border-radius: 12px;
+        padding: 14px 18px; align-self: start; background: var(--surface-2);
+      }
+      .token-box .tk-label { font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--copper); }
+      .token-box .tk-num { font-family: "EB Garamond", Georgia, serif; font-size: 2.4rem; font-weight: 700; line-height: 1.1; color: var(--plum-deep); }
+      @media (prefers-color-scheme: dark) { .token-box .tk-num { color: var(--ink); } }
+      .ticket-actions { padding: 0 18px 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+      /* ---------- Status pills ---------- */
+      .pill {
+        display: inline-block; font-size: .76rem; font-weight: 700;
+        padding: 3px 10px; border-radius: 999px; letter-spacing: .03em;
+        border: 1px solid currentColor; white-space: nowrap;
+      }
+      .pill-booked { color: var(--warn); background: var(--warn-tint); }
+      .pill-checkedin { color: var(--copper); background: var(--copper-tint); }
+      .pill-completed { color: var(--good); background: var(--good-tint); }
+      .pill-cancelled { color: var(--bad); background: var(--bad-tint); }
+
+      /* ---------- Appointment list ---------- */
+      .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+      @media (max-width: 640px) { .toolbar { grid-template-columns: 1fr; } }
+      .appt {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 15px 17px; margin-bottom: 12px;
+        box-shadow: var(--shadow);
+      }
+      .appt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+      .appt-name { font-family: "EB Garamond", Georgia, serif; font-size: 1.3rem; font-weight: 600; overflow-wrap: anywhere; }
+      .appt-meta { color: var(--ink-soft); font-size: .92rem; margin-top: 3px; overflow-wrap: anywhere; }
+      .appt-meta b { color: var(--ink); }
+      .appt-token { font-weight: 700; color: var(--copper); }
+      .appt-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .confirm-row { display: none; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; background: var(--bad-tint); border-radius: 9px; padding: 9px 11px; }
+      .confirm-row.show { display: flex; }
+      .confirm-row span { font-weight: 600; color: var(--bad); font-size: .92rem; }
+      .empty {
+        text-align: center; color: var(--muted); padding: 34px 16px;
+        border: 1.5px dashed var(--line-strong); border-radius: var(--radius);
+        background: var(--surface-2); font-size: .98rem;
+      }
+
+      /* ---------- Reschedule panel ---------- */
+      .resched {
+        display: none; margin-top: 14px; border-top: 1px dashed var(--line-strong); padding-top: 14px;
+      }
+      .resched.show { display: block; }
+      .resched h3 { margin: 0 0 10px; font-family: "EB Garamond", Georgia, serif; font-size: 1.2rem; }
+      .resched .row { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+
+      /* ---------- Doctors ---------- */
+      .doc-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow);
+      }
+      .doc-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+      .doc-name { font-family: "EB Garamond", Georgia, serif; font-size: 1.3rem; font-weight: 600; }
+      .doc-sub { color: var(--ink-soft); font-size: .9rem; }
+      .doc-fee { font-weight: 700; color: var(--copper); white-space: nowrap; }
+      .doc-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 12px; }
+      @media (max-width: 560px) { .doc-slots { grid-template-columns: 1fr; } }
+      .doc-slot { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--surface-2); font-size: .88rem; }
+      .doc-slot .ds-name { font-weight: 700; }
+      .doc-slot .ds-line { color: var(--ink-soft); display: block; }
+      .doc-slot .ds-avail { font-weight: 700; }
+      .avail-yes { color: var(--good); } .avail-no { color: var(--bad); }
+
+      /* ---------- Reception ---------- */
+      .pin-box { max-width: 420px; }
+      .pin-row { display: flex; gap: 10px; }
+      .pin-row input { flex: 1; letter-spacing: .3em; font-size: 1.1rem; text-align: center; }
+      .queue-table { display: flex; flex-direction: column; gap: 10px; }
+      .q-row {
+        display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 12px 15px;
+      }
+      .q-who { min-width: 0; }
+      .q-who .q-name { font-weight: 700; overflow-wrap: anywhere; }
+      .q-who .q-meta { font-size: .87rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+      .q-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .reception-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+      .reception-head h3 { margin: 0; font-family: "EB Garamond", Georgia, serif; font-size: 1.35rem; }
+
+      footer.colophon {
+        margin-top: 34px; border-top: 1px solid var(--line); padding-top: 14px;
+        color: var(--muted); font-size: .85rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="masthead">
+        <div class="masthead-top">
+          <div>
+            <h1 class="brand"><span class="cross">✚</span> Arogya OPD</h1>
+            <p class="tagline" data-i18n="tagline">Book a hospital OPD appointment in a few steps — pick a hospital, doctor, date and time slot, and get your token number instantly.</p>
+          </div>
+          <div class="lang-box">
+            <label for="langSelect" data-i18n="langLabel">Language</label>
+            <select id="langSelect" aria-label="Language">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+              <option value="hinglish">Hinglish</option>
+              <option value="mr">मराठी</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <div class="note" role="note">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#a8641f" stroke-width="2"/><path d="M12 11v5" stroke="#a8641f" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.5" fill="#a8641f"/></svg>
+        <p data-i18n="noteText">Please note: this is a public demo, not a hospital system. Bookings are saved only in this browser (localStorage) on this device — nothing is sent to any hospital. For a real appointment, please contact the hospital directly.</p>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Arogya OPD">
+        <button type="button" role="tab" id="tab-book" aria-selected="true" data-view="book" data-i18n="tabBook">Book Appointment</button>
+        <button type="button" role="tab" id="tab-my" aria-selected="false" data-view="my" data-i18n="tabMy">My Appointments</button>
+        <button type="button" role="tab" id="tab-doctors" aria-selected="false" data-view="doctors" data-i18n="tabDoctors">Doctors &amp; Slots</button>
+        <button type="button" role="tab" id="tab-reception" aria-selected="false" data-view="reception" data-i18n="tabReception">Reception Desk</button>
+      </nav>
+
+      <!-- ============ BOOK ============ -->
+      <section class="view active" id="view-book" role="tabpanel" aria-labelledby="tab-book">
+        <h2 class="view-title" data-i18n="bookTitle">Book an appointment</h2>
+        <p class="view-sub" data-i18n="bookSub">Fill in the patient details below. Only the basics are asked — no Aadhaar, no bank details, no full address.</p>
+
+        <div class="card">
+          <div class="form-error" id="bookError" role="alert"></div>
+          <form id="bookForm" novalidate>
+            <div class="grid">
+              <div class="field">
+                <label for="fName" data-i18n="patientName">Patient name</label>
+                <input type="text" id="fName" maxlength="60" autocomplete="name" />
+              </div>
+              <div class="field">
+                <label for="fAge" data-i18n="age">Age (years)</label>
+                <input type="number" id="fAge" min="0" max="120" inputmode="numeric" />
+              </div>
+              <div class="field full">
+                <label for="fMobile" data-i18n="mobile">Mobile number (optional)</label>
+                <input type="tel" id="fMobile" maxlength="10" inputmode="numeric" autocomplete="tel" />
+                <div class="hint" data-i18n="mobileHint">10 digits, starting with 6, 7, 8 or 9. Leave blank if you prefer not to share it.</div>
+              </div>
+              <div class="field">
+                <label for="fHospital" data-i18n="hospital">Hospital</label>
+                <select id="fHospital"></select>
+              </div>
+              <div class="field">
+                <label for="fDept" data-i18n="department">Department</label>
+                <select id="fDept"></select>
+              </div>
+              <div class="field full">
+                <label for="fDoctor" data-i18n="doctor">Doctor</label>
+                <select id="fDoctor"></select>
+                <div class="doctor-meta" id="doctorMeta"></div>
+              </div>
+              <div class="field full">
+                <label for="fDate" data-i18n="date">Appointment date</label>
+                <select id="fDate"></select>
+              </div>
+              <div class="field full">
+                <label data-i18n="slot">Time slot</label>
+                <div class="slots" id="slotGroup" role="radiogroup"></div>
+              </div>
+            </div>
+            <div style="margin-top:18px">
+              <button type="submit" class="btn btn-primary" id="bookSubmit" data-i18n="bookBtn">Book Appointment</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="ticket-wrap" id="ticketWrap">
+          <div class="ticket" id="ticketCard"></div>
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost" id="bookAnother" data-i18n="bookAnother">Book another appointment</button>
+            <button type="button" class="btn btn-ghost" id="goMy" data-i18n="viewMy">View my appointments</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ MY APPOINTMENTS ============ -->
+      <section class="view" id="view-my" role="tabpanel" aria-labelledby="tab-my">
+        <h2 class="view-title" data-i18n="myTitle">My appointments</h2>
+        <p class="view-sub" data-i18n="mySub">Search, cancel or reschedule the appointments saved in this browser.</p>
+        <div class="form-ok" id="myOk" role="status"></div>
+        <div class="toolbar">
+          <input type="text" id="searchInput" maxlength="60" />
+          <select id="statusFilter"></select>
+          <select id="dateFilter"></select>
+        </div>
+        <div id="apptList"></div>
+      </section>
+
+      <!-- ============ DOCTORS ============ -->
+      <section class="view" id="view-doctors" role="tabpanel" aria-labelledby="tab-doctors">
+        <h2 class="view-title" data-i18n="doctorsTitle">Doctors &amp; today's slots</h2>
+        <p class="view-sub" data-i18n="doctorsSub">Live availability for today, worked out from the bookings saved in this browser. Each slot takes 6 patients; the wait is roughly 10 minutes per patient in queue.</p>
+        <div id="doctorList"></div>
+      </section>
+
+      <!-- ============ RECEPTION ============ -->
+      <section class="view" id="view-reception" role="tabpanel" aria-labelledby="tab-reception">
+        <h2 class="view-title" data-i18n="receptionTitle">Reception desk</h2>
+        <p class="view-sub" data-i18n="receptionSub">For hospital staff: see today's queue and mark patients checked-in or completed.</p>
+
+        <div class="card pin-box" id="pinBox">
+          <div class="form-error" id="pinError" role="alert"></div>
+          <div class="field">
+            <label for="pinInput" data-i18n="pinLabel">Reception PIN</label>
+            <div class="pin-row">
+              <input type="password" id="pinInput" maxlength="8" inputmode="numeric" autocomplete="off" />
+              <button type="button" class="btn btn-primary" id="pinBtn" style="width:auto" data-i18n="unlock">Unlock</button>
+            </div>
+            <div class="hint" data-i18n="pinHint">Demo PIN: 1234 (shown here only because this is a public demo).</div>
+          </div>
+        </div>
+
+        <div id="receptionPanel" class="hidden">
+          <div class="reception-head">
+            <h3 data-i18n="todayQueue">Today's queue</h3>
+            <button type="button" class="btn btn-ghost btn-small" id="lockBtn" data-i18n="lock">Lock desk</button>
+          </div>
+          <div class="form-ok" id="recOk" role="status"></div>
+          <div class="queue-table" id="queueList"></div>
+        </div>
+      </section>
+
+      <footer class="colophon">
+        <span data-i18n="footerLeft">Arogya OPD · Public demo</span>
+        <span data-i18n="footerRight">Data stays in your browser — nothing is uploaded.</span>
+      </footer>
+    </div>
+
+<script>
+"use strict";
+/* ================= Data ================= */
+var HOSPITALS = [
+  "DY Patil Hospital, Nerul",
+  "MGM Hospital, Vashi",
+  "NMMC Hospital, Vashi",
+  "Apollo Clinic, Kharghar"
+];
+var DEPARTMENTS = [
+  "General Medicine", "Paediatrics", "Orthopaedics", "Dermatology",
+  "ENT", "Ophthalmology", "Gynaecology", "Dental"
+];
+/* code = token prefix letter for that doctor */
+var DOCTORS = [
+  { id: "d1",  name: "Dr. Anjali Deshmukh", dept: "General Medicine", qual: "MBBS, MD (Medicine)",        fee: 500, code: "A" },
+  { id: "d2",  name: "Dr. Rohit Sharma",    dept: "General Medicine", qual: "MBBS, DNB (Medicine)",       fee: 400, code: "B" },
+  { id: "d3",  name: "Dr. Sneha Kulkarni",  dept: "General Medicine", qual: "MBBS, MD (Medicine)",        fee: 600, code: "C" },
+  { id: "d4",  name: "Dr. Vikram Patil",    dept: "Paediatrics",      qual: "MBBS, MD (Paediatrics)",     fee: 450, code: "A" },
+  { id: "d5",  name: "Dr. Priya Nair",      dept: "Paediatrics",      qual: "MBBS, DCH",                  fee: 400, code: "B" },
+  { id: "d6",  name: "Dr. Arjun Mehta",     dept: "Orthopaedics",     qual: "MBBS, MS (Orthopaedics)",    fee: 700, code: "A" },
+  { id: "d7",  name: "Dr. Kavita Joshi",    dept: "Orthopaedics",     qual: "MBBS, MS (Orthopaedics)",    fee: 650, code: "B" },
+  { id: "d8",  name: "Dr. Neha Gupta",      dept: "Dermatology",      qual: "MBBS, MD (Dermatology)",     fee: 600, code: "A" },
+  { id: "d9",  name: "Dr. Sameer Khan",     dept: "Dermatology",      qual: "MBBS, DVD",                  fee: 500, code: "B" },
+  { id: "d10", name: "Dr. Rahul Verma",     dept: "ENT",              qual: "MBBS, MS (ENT)",             fee: 550, code: "A" },
+  { id: "d11", name: "Dr. Meera Iyer",      dept: "ENT",              qual: "MBBS, DLO",                  fee: 450, code: "B" },
+  { id: "d12", name: "Dr. Sanjay Rao",      dept: "Ophthalmology",    qual: "MBBS, MS (Ophthalmology)",   fee: 550, code: "A" },
+  { id: "d13", name: "Dr. Divya Menon",     dept: "Ophthalmology",    qual: "MBBS, DOMS",                 fee: 500, code: "B" },
+  { id: "d14", name: "Dr. Pooja Singh",     dept: "Gynaecology",      qual: "MBBS, MS (Obstetrics & Gyn.)", fee: 650, code: "A" },
+  { id: "d15", name: "Dr. Anita Bhatt",     dept: "Gynaecology",      qual: "MBBS, DGO",                  fee: 550, code: "B" },
+  { id: "d16", name: "Dr. Kiran Desai",     dept: "Dental",           qual: "BDS, MDS",                   fee: 400, code: "A" },
+  { id: "d17", name: "Dr. Farah Sheikh",    dept: "Dental",           qual: "BDS",                        fee: 300, code: "B" }
+];
+var SLOTS = [
+  { id: "morning",   time: "9:00 AM – 12:00 PM" },
+  { id: "afternoon", time: "1:00 PM – 4:00 PM" },
+  { id: "evening",   time: "5:00 PM – 8:00 PM" }
+];
+var SLOT_CAPACITY = 6;
+var RECEPTION_PIN = "1234";
+var LS_BOOKINGS = "arogya_opd_bookings_v1";
+var LS_LANG = "arogya_opd_lang_v1";
+var LS_RATE = "arogya_opd_rate_v1";
+
+/* ================= Translations ================= */
+var I18N = {
+en: {
+  tagline: "Book a hospital OPD appointment in a few steps — pick a hospital, doctor, date and time slot, and get your token number instantly.",
+  noteText: "Please note: this is a public demo, not a hospital system. Bookings are saved only in this browser (localStorage) on this device — nothing is sent to any hospital. For a real appointment, please contact the hospital directly.",
+  langLabel: "Language",
+  tabBook: "Book Appointment", tabMy: "My Appointments", tabDoctors: "Doctors & Slots", tabReception: "Reception Desk",
+  bookTitle: "Book an appointment",
+  bookSub: "Fill in the patient details below. Only the basics are asked — no Aadhaar, no bank details, no full address.",
+  patientName: "Patient name", age: "Age (years)", mobile: "Mobile number (optional)",
+  mobileHint: "10 digits, starting with 6, 7, 8 or 9. Leave blank if you prefer not to share it.",
+  hospital: "Hospital", department: "Department", doctor: "Doctor", date: "Appointment date", slot: "Time slot",
+  bookBtn: "Book Appointment", bookingBtn: "Booking…",
+  chooseHospital: "Choose a hospital", chooseDept: "Choose a department", chooseDoctor: "Choose a doctor first",
+  chooseDate: "Choose a date", pickDeptFirst: "Pick a department to see its doctors",
+  feeWord: "Consultation fee",
+  slotMorning: "Morning", slotAfternoon: "Afternoon", slotEvening: "Evening",
+  seatsLeft: "{n} of 6 seats left", slotFull: "Full",
+  today: "Today",
+  ticketTitle: "Appointment confirmed",
+  tokenNo: "Token No.", bookingId: "Booking ID", statusWord: "Status",
+  bookAnother: "Book another appointment", viewMy: "View my appointments",
+  myTitle: "My appointments",
+  mySub: "Search, cancel or reschedule the appointments saved in this browser.",
+  searchPh: "Search by patient name or booking ID",
+  allStatuses: "All statuses", allDates: "All dates",
+  noApptsYet: "No appointments yet. Book your first appointment from the Book tab.",
+  noMatch: "No appointments match your search or filters.",
+  cancel: "Cancel", reschedule: "Reschedule",
+  confirmCancelQ: "Cancel this appointment?", yesCancel: "Yes, cancel", noKeep: "No, keep it",
+  cancelledMsg: "Appointment cancelled.", rescheduledMsg: "Appointment rescheduled to the new slot.",
+  reschedTitle: "Reschedule appointment", newDate: "New date", newSlot: "New time slot", saveChanges: "Save changes", close: "Close",
+  doctorsTitle: "Doctors & today's slots",
+  doctorsSub: "Live availability for today, worked out from the bookings saved in this browser. Each slot takes 6 patients; the wait is roughly 10 minutes per patient in queue.",
+  queueWord: "in queue", waitWord: "approx. wait", bookedWord: "booked", availableWord: "seats available",
+  receptionTitle: "Reception desk",
+  receptionSub: "For hospital staff: see today's queue and mark patients checked-in or completed.",
+  pinLabel: "Reception PIN", pinHint: "Demo PIN: 1234 (shown here only because this is a public demo).",
+  unlock: "Unlock", lock: "Lock desk", wrongPin: "Wrong PIN. Please try again.",
+  todayQueue: "Today's queue", noQueue: "No patients booked for today yet.",
+  checkIn: "Check in", complete: "Mark completed", checkedInMsg: "Patient checked in.", completedMsg: "Visit marked completed.",
+  statusBooked: "Booked", statusCheckedin: "Checked-in", statusCompleted: "Completed", statusCancelled: "Cancelled",
+  notGiven: "Not given",
+  errName: "Please enter the patient's name (2–60 characters).",
+  errAge: "Please enter a valid age between 0 and 120.",
+  errMobile: "Mobile number must be 10 digits starting with 6, 7, 8 or 9 — or leave it blank.",
+  errHospital: "Please choose a hospital.", errDept: "Please choose a department.",
+  errDoctor: "Please choose a doctor.", errDate: "Please choose a date.",
+  errSlot: "Please choose a time slot.", errSlotFull: "That slot just filled up. Please choose another slot.",
+  errRate: "Too many booking attempts in a short time. Please wait a few seconds and try again.",
+  footerLeft: "Arogya OPD · Public demo", footerRight: "Data stays in your browser — nothing is uploaded.",
+  deptNames: { "General Medicine": "General Medicine", "Paediatrics": "Paediatrics", "Orthopaedics": "Orthopaedics", "Dermatology": "Dermatology", "ENT": "ENT", "Ophthalmology": "Ophthalmology", "Gynaecology": "Gynaecology", "Dental": "Dental" }
+},
+hi: {
+  tagline: "कुछ आसान चरणों में अस्पताल OPD अपॉइंटमेंट बुक करें — अस्पताल, डॉक्टर, तारीख़ और समय चुनें और तुरंत अपना टोकन नंबर पाएं।",
+  noteText: "कृपया ध्यान दें: यह एक सार्वजनिक डेमो है, अस्पताल की असली प्रणाली नहीं। बुकिंग केवल इस ब्राउज़र (localStorage) में, इसी डिवाइस पर सहेजी जाती है — किसी अस्पताल को कुछ नहीं भेजा जाता। असली अपॉइंटमेंट के लिए कृपया अस्पताल से सीधे संपर्क करें।",
+  langLabel: "भाषा",
+  tabBook: "अपॉइंटमेंट बुक करें", tabMy: "मेरी अपॉइंटमेंट", tabDoctors: "डॉक्टर और स्लॉट", tabReception: "रिसेप्शन डेस्क",
+  bookTitle: "अपॉइंटमेंट बुक करें",
+  bookSub: "नीचे मरीज़ की जानकारी भरें। केवल ज़रूरी बातें पूछी जाती हैं — कोई आधार, कोई बैंक विवरण, कोई पूरा पता नहीं।",
+  patientName: "मरीज़ का नाम", age: "उम्र (वर्ष)", mobile: "मोबाइल नंबर (वैकल्पिक)",
+  mobileHint: "10 अंक, 6, 7, 8 या 9 से शुरू। न देना चाहें तो खाली छोड़ दें।",
+  hospital: "अस्पताल", department: "विभाग", doctor: "डॉक्टर", date: "अपॉइंटमेंट की तारीख़", slot: "समय स्लॉट",
+  bookBtn: "अपॉइंटमेंट बुक करें", bookingBtn: "बुक हो रहा है…",
+  chooseHospital: "अस्पताल चुनें", chooseDept: "विभाग चुनें", chooseDoctor: "पहले डॉक्टर चुनें",
+  chooseDate: "तारीख़ चुनें", pickDeptFirst: "डॉक्टर देखने के लिए विभाग चुनें",
+  feeWord: "परामर्श शुल्क",
+  slotMorning: "सुबह", slotAfternoon: "दोपहर", slotEvening: "शाम",
+  seatsLeft: "6 में से {n} सीटें बचीं", slotFull: "भरा हुआ",
+  today: "आज",
+  ticketTitle: "अपॉइंटमेंट पक्की हो गई",
+  tokenNo: "टोकन नंबर", bookingId: "बुकिंग ID", statusWord: "स्थिति",
+  bookAnother: "एक और अपॉइंटमेंट बुक करें", viewMy: "मेरी अपॉइंटमेंट देखें",
+  myTitle: "मेरी अपॉइंटमेंट",
+  mySub: "इस ब्राउज़र में सहेजी अपॉइंटमेंट खोजें, रद्द करें या उनका समय बदलें।",
+  searchPh: "मरीज़ के नाम या बुकिंग ID से खोजें",
+  allStatuses: "सभी स्थितियाँ", allDates: "सभी तारीख़ें",
+  noApptsYet: "अभी कोई अपॉइंटमेंट नहीं है। बुक टैब से अपनी पहली अपॉइंटमेंट बुक करें।",
+  noMatch: "आपकी खोज या फ़िल्टर से कोई अपॉइंटमेंट मेल नहीं खाती।",
+  cancel: "रद्द करें", reschedule: "समय बदलें",
+  confirmCancelQ: "क्या यह अपॉइंटमेंट रद्द करें?", yesCancel: "हाँ, रद्द करें", noKeep: "नहीं, रहने दें",
+  cancelledMsg: "अपॉइंटमेंट रद्द कर दी गई।", rescheduledMsg: "अपॉइंटमेंट नए स्लॉट में बदल दी गई।",
+  reschedTitle: "अपॉइंटमेंट का समय बदलें", newDate: "नई तारीख़", newSlot: "नया समय स्लॉट", saveChanges: "बदलाव सहेजें", close: "बंद करें",
+  doctorsTitle: "डॉक्टर और आज के स्लॉट",
+  doctorsSub: "आज की उपलब्धता, इस ब्राउज़र में सहेजी बुकिंग के आधार पर। हर स्लॉट में 6 मरीज़ आते हैं; कतार में प्रति मरीज़ लगभग 10 मिनट की प्रतीक्षा होती है।",
+  queueWord: "कतार में", waitWord: "अनुमानित प्रतीक्षा", bookedWord: "बुक", availableWord: "सीटें उपलब्ध",
+  receptionTitle: "रिसेप्शन डेस्क",
+  receptionSub: "अस्पताल कर्मचारियों के लिए: आज की कतार देखें और मरीज़ों को चेक-इन या पूर्ण चिह्नित करें।",
+  pinLabel: "रिसेप्शन PIN", pinHint: "डेमो PIN: 1234 (यहाँ केवल इसलिए दिखाया गया है क्योंकि यह एक सार्वजनिक डेमो है)।",
+  unlock: "खोलें", lock: "डेस्क लॉक करें", wrongPin: "गलत PIN। कृपया फिर कोशिश करें।",
+  todayQueue: "आज की कतार", noQueue: "आज के लिए अभी कोई मरीज़ बुक नहीं है।",
+  checkIn: "चेक-इन करें", complete: "पूर्ण चिह्नित करें", checkedInMsg: "मरीज़ चेक-इन हो गया।", completedMsg: "मुलाक़ात पूर्ण चिह्नित कर दी गई।",
+  statusBooked: "बुक हुई", statusCheckedin: "चेक-इन", statusCompleted: "पूर्ण", statusCancelled: "रद्द",
+  notGiven: "नहीं दिया",
+  errName: "कृपया मरीज़ का नाम लिखें (2–60 अक्षर)।",
+  errAge: "कृपया 0 से 120 के बीच सही उम्र लिखें।",
+  errMobile: "मोबाइल नंबर 10 अंकों का होना चाहिए और 6, 7, 8 या 9 से शुरू होना चाहिए — या इसे खाली छोड़ दें।",
+  errHospital: "कृपया अस्पताल चुनें।", errDept: "कृपया विभाग चुनें।",
+  errDoctor: "कृपया डॉक्टर चुनें।", errDate: "कृपया तारीख़ चुनें।",
+  errSlot: "कृपया समय स्लॉट चुनें।", errSlotFull: "वह स्लॉट अभी-अभी भर गया। कृपया दूसरा स्लॉट चुनें।",
+  errRate: "कम समय में बहुत ज़्यादा बुकिंग प्रयास। कृपया कुछ सेकंड रुककर फिर कोशिश करें।",
+  footerLeft: "आरोग्य OPD · सार्वजनिक डेमो", footerRight: "डेटा आपके ब्राउज़र में ही रहता है — कुछ भी अपलोड नहीं होता।",
+  deptNames: { "General Medicine": "सामान्य चिकित्सा", "Paediatrics": "बाल रोग", "Orthopaedics": "हड्डी रोग", "Dermatology": "त्वचा रोग", "ENT": "कान-नाक-गला", "Ophthalmology": "नेत्र रोग", "Gynaecology": "स्त्री रोग", "Dental": "दंत चिकित्सा" }
+},
+hinglish: {
+  tagline: "Kuch easy steps mein hospital OPD appointment book karein — hospital, doctor, date aur time slot chunein aur turant apna token number payein.",
+  noteText: "Dhyaan dein: yeh ek public demo hai, hospital ka asli system nahi. Booking sirf is browser (localStorage) mein, isi device par save hoti hai — kisi hospital ko kuch nahi bheja jata. Asli appointment ke liye hospital se seedha contact karein.",
+  langLabel: "Bhasha",
+  tabBook: "Appointment Book Karein", tabMy: "Meri Appointments", tabDoctors: "Doctors aur Slots", tabReception: "Reception Desk",
+  bookTitle: "Appointment book karein",
+  bookSub: "Neeche patient ki details bharein. Sirf basic cheezein poochi jati hain — koi Aadhaar nahi, koi bank details nahi, koi pura address nahi.",
+  patientName: "Patient ka naam", age: "Age (saal)", mobile: "Mobile number (optional)",
+  mobileHint: "10 digits, 6, 7, 8 ya 9 se shuru. Na dena chahein to khali chhod dein.",
+  hospital: "Hospital", department: "Department", doctor: "Doctor", date: "Appointment ki date", slot: "Time slot",
+  bookBtn: "Appointment Book Karein", bookingBtn: "Book ho raha hai…",
+  chooseHospital: "Hospital chunein", chooseDept: "Department chunein", chooseDoctor: "Pehle doctor chunein",
+  chooseDate: "Date chunein", pickDeptFirst: "Doctors dekhne ke liye department chunein",
+  feeWord: "Consultation fees",
+  slotMorning: "Subah", slotAfternoon: "Dopahar", slotEvening: "Shaam",
+  seatsLeft: "6 mein se {n} seats bachi", slotFull: "Full",
+  today: "Aaj",
+  ticketTitle: "Appointment confirm ho gayi",
+  tokenNo: "Token No.", bookingId: "Booking ID", statusWord: "Status",
+  bookAnother: "Ek aur appointment book karein", viewMy: "Meri appointments dekhein",
+  myTitle: "Meri appointments",
+  mySub: "Is browser mein save ki gayi appointments search karein, cancel karein ya unka time badlein.",
+  searchPh: "Patient ke naam ya booking ID se search karein",
+  allStatuses: "Sabhi status", allDates: "Sabhi dates",
+  noApptsYet: "Abhi koi appointment nahi hai. Book tab se apni pehli appointment book karein.",
+  noMatch: "Aapki search ya filters se koi appointment match nahi karti.",
+  cancel: "Cancel karein", reschedule: "Time badlein",
+  confirmCancelQ: "Kya yeh appointment cancel karein?", yesCancel: "Haan, cancel karein", noKeep: "Nahi, rehne dein",
+  cancelledMsg: "Appointment cancel kar di gayi.", rescheduledMsg: "Appointment naye slot mein badal di gayi.",
+  reschedTitle: "Appointment ka time badlein", newDate: "Nayi date", newSlot: "Naya time slot", saveChanges: "Changes save karein", close: "Band karein",
+  doctorsTitle: "Doctors aur aaj ke slots",
+  doctorsSub: "Aaj ki availability, is browser mein save bookings ke basis par. Har slot mein 6 patients aate hain; queue mein har patient ke liye lagbhag 10 minute ka wait hota hai.",
+  queueWord: "queue mein", waitWord: "lagbhag wait", bookedWord: "booked", availableWord: "seats available",
+  receptionTitle: "Reception desk",
+  receptionSub: "Hospital staff ke liye: aaj ki queue dekhein aur patients ko checked-in ya completed mark karein.",
+  pinLabel: "Reception PIN", pinHint: "Demo PIN: 1234 (yahan sirf isliye dikhaya gaya hai kyunki yeh ek public demo hai).",
+  unlock: "Unlock karein", lock: "Desk lock karein", wrongPin: "Galat PIN. Kripya phir try karein.",
+  todayQueue: "Aaj ki queue", noQueue: "Aaj ke liye abhi koi patient book nahi hai.",
+  checkIn: "Check-in karein", complete: "Completed mark karein", checkedInMsg: "Patient check-in ho gaya.", completedMsg: "Visit completed mark kar di gayi.",
+  statusBooked: "Booked", statusCheckedin: "Checked-in", statusCompleted: "Completed", statusCancelled: "Cancelled",
+  notGiven: "Nahi diya",
+  errName: "Kripya patient ka naam likhein (2–60 characters).",
+  errAge: "Kripya 0 se 120 ke beech sahi age likhein.",
+  errMobile: "Mobile number 10 digits ka hona chahiye aur 6, 7, 8 ya 9 se shuru hona chahiye — ya ise khali chhod dein.",
+  errHospital: "Kripya hospital chunein.", errDept: "Kripya department chunein.",
+  errDoctor: "Kripya doctor chunein.", errDate: "Kripya date chunein.",
+  errSlot: "Kripya time slot chunein.", errSlotFull: "Woh slot abhi-abhi bhar gaya. Kripya doosra slot chunein.",
+  errRate: "Kam time mein bahut zyada booking attempts. Kripya kuch seconds ruk kar phir try karein.",
+  footerLeft: "Arogya OPD · Public demo", footerRight: "Data aapke browser mein hi rehta hai — kuch bhi upload nahi hota.",
+  deptNames: { "General Medicine": "General Medicine", "Paediatrics": "Paediatrics (Bachche)", "Orthopaedics": "Orthopaedics (Haddi)", "Dermatology": "Dermatology (Skin)", "ENT": "ENT (Kaan-Naak-Gala)", "Ophthalmology": "Ophthalmology (Aankh)", "Gynaecology": "Gynaecology", "Dental": "Dental (Daant)" }
+},
+mr: {
+  tagline: "काही सोप्या पायऱ्यांमध्ये रुग्णालय OPD अपॉइंटमेंट बुक करा — रुग्णालय, डॉक्टर, तारीख आणि वेळ निवडा आणि लगेच तुमचा टोकन क्रमांक मिळवा.",
+  noteText: "कृपया लक्षात घ्या: हा एक सार्वजनिक डेमो आहे, रुग्णालयाची खरी प्रणाली नाही. बुकिंग फक्त या ब्राउझरमध्ये (localStorage), याच डिव्हाइसवर जतन केली जाते — कोणत्याही रुग्णालयाकडे काहीही पाठवले जात नाही. खऱ्या अपॉइंटमेंटसाठी कृपया रुग्णालयाशी थेट संपर्क साधा.",
+  langLabel: "भाषा",
+  tabBook: "अपॉइंटमेंट बुक करा", tabMy: "माझ्या अपॉइंटमेंट", tabDoctors: "डॉक्टर आणि स्लॉट", tabReception: "रिसेप्शन डेस्क",
+  bookTitle: "अपॉइंटमेंट बुक करा",
+  bookSub: "खाली रुग्णाची माहिती भरा. फक्त मूलभूत गोष्टी विचारल्या जातात — आधार नाही, बँक तपशील नाही, पूर्ण पत्ता नाही.",
+  patientName: "रुग्णाचे नाव", age: "वय (वर्षे)", mobile: "मोबाइल नंबर (ऐच्छिक)",
+  mobileHint: "10 अंक, 6, 7, 8 किंवा 9 ने सुरू. द्यायचा नसेल तर रिकामा ठेवा.",
+  hospital: "रुग्णालय", department: "विभाग", doctor: "डॉक्टर", date: "अपॉइंटमेंटची तारीख", slot: "वेळ स्लॉट",
+  bookBtn: "अपॉइंटमेंट बुक करा", bookingBtn: "बुक होत आहे…",
+  chooseHospital: "रुग्णालय निवडा", chooseDept: "विभाग निवडा", chooseDoctor: "आधी डॉक्टर निवडा",
+  chooseDate: "तारीख निवडा", pickDeptFirst: "डॉक्टर पाहण्यासाठी विभाग निवडा",
+  feeWord: "सल्ला शुल्क",
+  slotMorning: "सकाळ", slotAfternoon: "दुपार", slotEvening: "संध्याकाळ",
+  seatsLeft: "6 पैकी {n} जागा शिल्लक", slotFull: "पूर्ण",
+  today: "आज",
+  ticketTitle: "अपॉइंटमेंट निश्चित झाली",
+  tokenNo: "टोकन क्रमांक", bookingId: "बुकिंग ID", statusWord: "स्थिती",
+  bookAnother: "आणखी एक अपॉइंटमेंट बुक करा", viewMy: "माझ्या अपॉइंटमेंट पहा",
+  myTitle: "माझ्या अपॉइंटमेंट",
+  mySub: "या ब्राउझरमध्ये जतन केलेल्या अपॉइंटमेंट शोधा, रद्द करा किंवा त्यांची वेळ बदला.",
+  searchPh: "रुग्णाच्या नावाने किंवा बुकिंग ID ने शोधा",
+  allStatuses: "सर्व स्थिती", allDates: "सर्व तारखा",
+  noApptsYet: "अजून कोणतीही अपॉइंटमेंट नाही. बुक टॅबमधून तुमची पहिली अपॉइंटमेंट बुक करा.",
+  noMatch: "तुमच्या शोधाशी किंवा फिल्टरशी कोणतीही अपॉइंटमेंट जुळत नाही.",
+  cancel: "रद्द करा", reschedule: "वेळ बदला",
+  confirmCancelQ: "ही अपॉइंटमेंट रद्द करायची का?", yesCancel: "हो, रद्द करा", noKeep: "नाही, राहू द्या",
+  cancelledMsg: "अपॉइंटमेंट रद्द केली.", rescheduledMsg: "अपॉइंटमेंट नवीन स्लॉटमध्ये बदलली.",
+  reschedTitle: "अपॉइंटमेंटची वेळ बदला", newDate: "नवीन तारीख", newSlot: "नवीन वेळ स्लॉट", saveChanges: "बदल जतन करा", close: "बंद करा",
+  doctorsTitle: "डॉक्टर आणि आजचे स्लॉट",
+  doctorsSub: "आजची उपलब्धता, या ब्राउझरमध्ये जतन केलेल्या बुकिंगच्या आधारे. प्रत्येक स्लॉटमध्ये 6 रुग्ण येतात; रांगेतील प्रत्येक रुग्णामागे अंदाजे 10 मिनिटे प्रतीक्षा असते.",
+  queueWord: "रांगेत", waitWord: "अंदाजे प्रतीक्षा", bookedWord: "बुक", availableWord: "जागा उपलब्ध",
+  receptionTitle: "रिसेप्शन डेस्क",
+  receptionSub: "रुग्णालय कर्मचाऱ्यांसाठी: आजची रांग पहा आणि रुग्णांना चेक-इन किंवा पूर्ण म्हणून चिन्हांकित करा.",
+  pinLabel: "रिसेप्शन PIN", pinHint: "डेमो PIN: 1234 (हा सार्वजनिक डेमो असल्यामुळेच इथे दाखवला आहे).",
+  unlock: "उघडा", lock: "डेस्क लॉक करा", wrongPin: "चुकीचा PIN. कृपया पुन्हा प्रयत्न करा.",
+  todayQueue: "आजची रांग", noQueue: "आजसाठी अजून कोणताही रुग्ण बुक नाही.",
+  checkIn: "चेक-इन करा", complete: "पूर्ण म्हणून चिन्हांकित करा", checkedInMsg: "रुग्ण चेक-इन झाला.", completedMsg: "भेट पूर्ण म्हणून चिन्हांकित केली.",
+  statusBooked: "बुक झाले", statusCheckedin: "चेक-इन", statusCompleted: "पूर्ण", statusCancelled: "रद्द",
+  notGiven: "दिले नाही",
+  errName: "कृपया रुग्णाचे नाव लिहा (2–60 अक्षरे).",
+  errAge: "कृपया 0 ते 120 दरम्यान बरोबर वय लिहा.",
+  errMobile: "मोबाइल नंबर 10 अंकांचा असावा आणि 6, 7, 8 किंवा 9 ने सुरू व्हावा — किंवा रिकामा ठेवा.",
+  errHospital: "कृपया रुग्णालय निवडा.", errDept: "कृपया विभाग निवडा.",
+  errDoctor: "कृपया डॉक्टर निवडा.", errDate: "कृपया तारीख निवडा.",
+  errSlot: "कृपया वेळ स्लॉट निवडा.", errSlotFull: "तो स्लॉट आत्ताच भरला. कृपया दुसरा स्लॉट निवडा.",
+  errRate: "कमी वेळात खूप जास्त बुकिंग प्रयत्न. कृपया काही सेकंद थांबून पुन्हा प्रयत्न करा.",
+  footerLeft: "आरोग्य OPD · सार्वजनिक डेमो", footerRight: "डेटा तुमच्या ब्राउझरमध्येच राहतो — काहीही अपलोड होत नाही.",
+  deptNames: { "General Medicine": "सामान्य वैद्यकशास्त्र", "Paediatrics": "बालरोग", "Orthopaedics": "अस्थिरोग", "Dermatology": "त्वचारोग", "ENT": "कान-नाक-घसा", "Ophthalmology": "नेत्ररोग", "Gynaecology": "स्त्रीरोग", "Dental": "दंतचिकित्सा" }
+}
+};
+</script>
+
+<script>
+"use strict";
+/* ================= Helpers ================= */
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+function doctorById(id) { for (var i = 0; i < DOCTORS.length; i++) if (DOCTORS[i].id === id) return DOCTORS[i]; return null; }
+function slotById(id) { for (var i = 0; i < SLOTS.length; i++) if (SLOTS[i].id === id) return SLOTS[i]; return null; }
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function dateISO(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function todayISO() { return dateISO(new Date()); }
+function nextDays(n) {
+  var out = [], now = new Date();
+  for (var i = 0; i < n; i++) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); out.push(dateISO(d)); }
+  return out;
+}
+function localeFor(lang) { return lang === "hi" ? "hi-IN" : lang === "mr" ? "mr-IN" : "en-IN"; }
+function fmtDate(iso) {
+  var p = iso.split("-");
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  var s = d.toLocaleDateString(localeFor(state.lang), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  if (iso === todayISO()) s += " · " + t("today");
+  return s;
+}
+/* Strip control characters and collapse whitespace; length-capped. User text is
+   only ever rendered via textContent, so markup stays inert plain text. */
+function cleanText(s, max) {
+  s = String(s == null ? "" : s).replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
+  return s.slice(0, max);
+}
+
+/* ================= State ================= */
+var state = { lang: "en", bookings: [], reception: false, lastTicketId: null };
+try {
+  var savedLang = localStorage.getItem(LS_LANG);
+  if (savedLang && I18N[savedLang]) state.lang = savedLang;
+} catch (e) { /* storage unavailable */ }
+try {
+  var raw = localStorage.getItem(LS_BOOKINGS);
+  if (raw) { var parsed = JSON.parse(raw); if (Array.isArray(parsed)) state.bookings = parsed; }
+} catch (e) { state.bookings = []; }
+
+function saveBookings() {
+  try { localStorage.setItem(LS_BOOKINGS, JSON.stringify(state.bookings)); } catch (e) { /* ignore */ }
+}
+function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key; }
+function deptName(dept) { var m = t("deptNames"); return (m && m[dept]) || dept; }
+function slotName(id) { return id === "morning" ? t("slotMorning") : id === "afternoon" ? t("slotAfternoon") : t("slotEvening"); }
+function statusLabel(s) {
+  return s === "booked" ? t("statusBooked") : s === "checkedin" ? t("statusCheckedin") :
+         s === "completed" ? t("statusCompleted") : t("statusCancelled");
+}
+
+/* ================= Booking maths ================= */
+function activeBookings(doctorId, date, slotId, excludeId) {
+  var n = 0;
+  for (var i = 0; i < state.bookings.length; i++) {
+    var b = state.bookings[i];
+    if (b.doctorId === doctorId && b.date === date && b.slot === slotId && b.status !== "cancelled" && b.id !== excludeId) n++;
+  }
+  return n;
+}
+function seatsLeft(doctorId, date, slotId, excludeId) {
+  return SLOT_CAPACITY - activeBookings(doctorId, date, slotId, excludeId);
+}
+function queueCount(doctorId, date) {
+  var n = 0;
+  for (var i = 0; i < state.bookings.length; i++) {
+    var b = state.bookings[i];
+    if (b.doctorId === doctorId && b.date === date && (b.status === "booked" || b.status === "checkedin")) n++;
+  }
+  return n;
+}
+function nextToken(doctor, date, excludeId) {
+  var max = 0;
+  for (var i = 0; i < state.bookings.length; i++) {
+    var b = state.bookings[i];
+    if (b.doctorId === doctor.id && b.date === date && b.id !== excludeId && b.tokenSeq > max) max = b.tokenSeq;
+  }
+  var seq = max + 1;
+  var num = String(seq); while (num.length < 3) num = "0" + num;
+  return { seq: seq, label: doctor.code + "-" + num };
+}
+function newBookingId() {
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+  for (var i = 0; i < 6; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+  return "ARO-" + s;
+}
+/* Rate limit: max 4 submissions per 30 s, min 2.5 s between submits.
+   Kept in memory for this session only, so a fresh visit starts clean. */
+var rateStamps = [];
+function rateLimited() {
+  var now = Date.now();
+  rateStamps = rateStamps.filter(function (ts) { return now - ts < 30000; });
+  if (rateStamps.length >= 4) return true;
+  if (rateStamps.length && now - rateStamps[rateStamps.length - 1] < 2500) return true;
+  rateStamps.push(now);
+  return false;
+}
+
+/* ================= Static i18n ================= */
+function applyStaticI18n() {
+  document.documentElement.lang = state.lang === "hinglish" ? "en" : state.lang;
+  var nodes = document.querySelectorAll("[data-i18n]");
+  for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+  $("langSelect").value = state.lang;
+  $("searchInput").placeholder = t("searchPh");
+}
+
+/* ================= Tabs ================= */
+function showView(name) {
+  var tabs = document.querySelectorAll("nav.tabs button");
+  for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-view") === name ? "true" : "false");
+  var views = document.querySelectorAll("section.view");
+  for (var j = 0; j < views.length; j++) views[j].classList.toggle("active", views[j].id === "view-" + name);
+  if (name === "my") renderAppointments();
+  if (name === "doctors") renderDoctors();
+  if (name === "reception") renderReception();
+}
+
+/* ================= Booking form ================= */
+function fillSelect(sel, placeholder, items) {
+  sel.textContent = "";
+  var o = el("option", null, placeholder); o.value = ""; sel.appendChild(o);
+  items.forEach(function (it) { var op = el("option", null, it.label); op.value = it.value; sel.appendChild(op); });
+}
+function buildStaticSelects() {
+  fillSelect($("fHospital"), t("chooseHospital"), HOSPITALS.map(function (h) { return { value: h, label: h }; }));
+  fillSelect($("fDept"), t("chooseDept"), DEPARTMENTS.map(function (d) { return { value: d, label: deptName(d) }; }));
+  fillSelect($("fDate"), t("chooseDate"), nextDays(7).map(function (iso) { return { value: iso, label: fmtDate(iso) }; }));
+  buildDoctorSelect();
+}
+function buildDoctorSelect() {
+  var dept = $("fDept").value, sel = $("fDoctor"), meta = $("doctorMeta");
+  var prev = sel.value;
+  sel.textContent = "";
+  var o = el("option", null, t("chooseDoctor")); o.value = ""; sel.appendChild(o);
+  if (dept) {
+    DOCTORS.filter(function (d) { return d.dept === dept; }).forEach(function (d) {
+      var op = el("option", null, d.name + " — ₹" + d.fee); op.value = d.id; sel.appendChild(op);
+    });
+  }
+  if (prev && doctorById(prev) && doctorById(prev).dept === dept) sel.value = prev;
+  updateDoctorMeta();
+}
+function updateDoctorMeta() {
+  var meta = $("doctorMeta"), d = doctorById($("fDoctor").value);
+  meta.textContent = "";
+  if (!d) { meta.textContent = $("fDept").value ? "" : t("pickDeptFirst"); return; }
+  meta.appendChild(document.createTextNode(d.qual + " · "));
+  var strong = el("strong", null, t("feeWord") + ": ₹" + d.fee);
+  meta.appendChild(strong);
+  renderSlots();
+}
+function renderSlots() {
+  var group = $("slotGroup"); group.textContent = "";
+  var doctorId = $("fDoctor").value, date = $("fDate").value;
+  SLOTS.forEach(function (s) {
+    var label = el("label", "slot");
+    var input = document.createElement("input");
+    input.type = "radio"; input.name = "slot"; input.value = s.id;
+    label.appendChild(input);
+    label.appendChild(el("span", "slot-name", slotName(s.id)));
+    label.appendChild(el("span", "slot-time", s.time));
+    var left = el("span", "slot-left");
+    if (doctorId && date) {
+      var n = seatsLeft(doctorId, date, s.id, null);
+      if (n <= 0) { left.textContent = t("slotFull"); label.classList.add("full"); input.disabled = true; }
+      else left.textContent = t("seatsLeft").replace("{n}", n);
+    }
+    label.appendChild(left);
+    input.addEventListener("change", function () {
+      var all = group.querySelectorAll(".slot");
+      for (var i = 0; i < all.length; i++) all[i].classList.remove("checked");
+      label.classList.add("checked");
+    });
+    group.appendChild(label);
+  });
+}
+function chosenSlot() {
+  var r = document.querySelector('input[name="slot"]:checked');
+  return r ? r.value : "";
+}
+function showBookError(msg) { var e = $("bookError"); e.textContent = msg; e.classList.add("show"); }
+function hideBookError() { $("bookError").classList.remove("show"); }
+
+function handleBooking(ev) {
+  ev.preventDefault();
+  hideBookError();
+  if (rateLimited()) { showBookError(t("errRate")); return; }
+  var name = cleanText($("fName").value, 60);
+  var ageRaw = $("fAge").value.trim();
+  var age = Number(ageRaw);
+  var mobile = $("fMobile").value.replace(/\D/g, "");
+  var hospital = $("fHospital").value, dept = $("fDept").value;
+  var doctorId = $("fDoctor").value, date = $("fDate").value, slot = chosenSlot();
+
+  if (name.length < 2) return showBookError(t("errName"));
+  if (ageRaw === "" || !isFinite(age) || Math.floor(age) !== age || age < 0 || age > 120) return showBookError(t("errAge"));
+  if (mobile !== "" && !/^[6-9]\d{9}$/.test(mobile)) return showBookError(t("errMobile"));
+  if (HOSPITALS.indexOf(hospital) === -1) return showBookError(t("errHospital"));
+  if (DEPARTMENTS.indexOf(dept) === -1) return showBookError(t("errDept"));
+  var doctor = doctorById(doctorId);
+  if (!doctor || doctor.dept !== dept) return showBookError(t("errDoctor"));
+  if (nextDays(7).indexOf(date) === -1) return showBookError(t("errDate"));
+  if (!slotById(slot)) return showBookError(t("errSlot"));
+  if (seatsLeft(doctorId, date, slot, null) <= 0) return showBookError(t("errSlotFull"));
+
+  var btn = $("bookSubmit");
+  btn.disabled = true; btn.textContent = t("bookingBtn");
+  var tok = nextToken(doctor, date);
+  var booking = {
+    id: newBookingId(), name: name, age: age, mobile: mobile,
+    hospital: hospital, dept: dept, doctorId: doctorId,
+    date: date, slot: slot, token: tok.label, tokenSeq: tok.seq,
+    status: "booked", createdAt: Date.now()
+  };
+  state.bookings.push(booking);
+  saveBookings();
+  state.lastTicketId = booking.id;
+  setTimeout(function () {
+    btn.disabled = false; btn.textContent = t("bookBtn");
+    renderTicket(booking);
+    renderSlots();
+  }, 350);
+}
+
+/* ================= Ticket ================= */
+function dlRow(dl, term, value) {
+  dl.appendChild(el("dt", null, term));
+  dl.appendChild(el("dd", null, value));
+}
+function renderTicket(b) {
+  var wrap = $("ticketWrap"), card = $("ticketCard");
+  card.textContent = "";
+  var doctor = doctorById(b.doctorId), s = slotById(b.slot);
+  var head = el("div", "ticket-head");
+  head.appendChild(el("span", "t-title", t("ticketTitle")));
+  var pill = el("span", "pill pill-" + b.status, statusLabel(b.status));
+  head.appendChild(pill);
+  card.appendChild(head);
+  var body = el("div", "ticket-body");
+  var dl = document.createElement("dl");
+  dlRow(dl, t("patientName"), b.name + " · " + t("age").split(" ")[0] + " " + b.age);
+  dlRow(dl, t("doctor"), doctor.name + " (" + doctor.qual + ")");
+  dlRow(dl, t("department"), deptName(b.dept));
+  dlRow(dl, t("hospital"), b.hospital);
+  dlRow(dl, t("date"), fmtDate(b.date));
+  dlRow(dl, t("slot"), slotName(b.slot) + " · " + s.time);
+  dlRow(dl, t("feeWord"), "₹" + doctor.fee);
+  dlRow(dl, t("bookingId"), b.id);
+  body.appendChild(dl);
+  var tok = el("div", "token-box");
+  tok.appendChild(el("div", "tk-label", t("tokenNo")));
+  tok.appendChild(el("div", "tk-num", b.token));
+  body.appendChild(tok);
+  card.appendChild(body);
+  wrap.classList.add("show");
+  wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ================= My appointments ================= */
+function buildFilters() {
+  var sf = $("statusFilter"), prevS = sf.value;
+  sf.textContent = "";
+  var o = el("option", null, t("allStatuses")); o.value = ""; sf.appendChild(o);
+  ["booked", "checkedin", "completed", "cancelled"].forEach(function (s) {
+    var op = el("option", null, statusLabel(s)); op.value = s; sf.appendChild(op);
+  });
+  sf.value = prevS || "";
+  var df = $("dateFilter"), prevD = df.value;
+  df.textContent = "";
+  var o2 = el("option", null, t("allDates")); o2.value = ""; df.appendChild(o2);
+  nextDays(7).forEach(function (iso) { var op = el("option", null, fmtDate(iso)); op.value = iso; df.appendChild(op); });
+  df.value = prevD || "";
+}
+function flashOk(id, msg) {
+  var e = $(id); e.textContent = msg; e.classList.add("show");
+  setTimeout(function () { e.classList.remove("show"); }, 3200);
+}
+function renderAppointments() {
+  buildFilters();
+  var list = $("apptList"); list.textContent = "";
+  var q = cleanText($("searchInput").value, 60).toLowerCase();
+  var sf = $("statusFilter").value, df = $("dateFilter").value;
+  var items = state.bookings.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+  var shown = items.filter(function (b) {
+    if (q && b.name.toLowerCase().indexOf(q) === -1 && b.id.toLowerCase().indexOf(q) === -1) return false;
+    if (sf && b.status !== sf) return false;
+    if (df && b.date !== df) return false;
+    return true;
+  });
+  if (!shown.length) {
+    list.appendChild(el("div", "empty", state.bookings.length ? t("noMatch") : t("noApptsYet")));
+    return;
+  }
+  shown.forEach(function (b) { list.appendChild(apptCard(b)); });
+}
+function apptCard(b) {
+  var doctor = doctorById(b.doctorId), s = slotById(b.slot);
+  var card = el("div", "appt");
+  var top = el("div", "appt-top");
+  top.appendChild(el("div", "appt-name", b.name));
+  top.appendChild(el("span", "pill pill-" + b.status, statusLabel(b.status)));
+  card.appendChild(top);
+  var meta = el("div", "appt-meta");
+  meta.appendChild(el("b", null, doctor.name));
+  meta.appendChild(document.createTextNode(" · " + deptName(b.dept) + " · " + b.hospital));
+  card.appendChild(meta);
+  var meta2 = el("div", "appt-meta");
+  meta2.appendChild(document.createTextNode(fmtDate(b.date) + " · " + slotName(b.slot) + " (" + s.time + ") · "));
+  meta2.appendChild(el("span", "appt-token", t("tokenNo") + " " + b.token));
+  meta2.appendChild(document.createTextNode(" · " + t("bookingId") + ": " + b.id + " · " + t("feeWord") + ": ₹" + doctor.fee));
+  if (b.mobile) meta2.appendChild(document.createTextNode(" · " + b.mobile));
+  card.appendChild(meta2);
+
+  if (b.status === "booked") {
+    var actions = el("div", "appt-actions");
+    var reschedBtn = el("button", "btn btn-ghost btn-small", t("reschedule"));
+    reschedBtn.type = "button";
+    var cancelBtn = el("button", "btn btn-danger btn-small", t("cancel"));
+    cancelBtn.type = "button";
+    actions.appendChild(reschedBtn); actions.appendChild(cancelBtn);
+    card.appendChild(actions);
+
+    var confirm = el("div", "confirm-row");
+    confirm.appendChild(el("span", null, t("confirmCancelQ")));
+    var yes = el("button", "btn btn-danger btn-small", t("yesCancel")); yes.type = "button";
+    var no = el("button", "btn btn-ghost btn-small", t("noKeep")); no.type = "button";
+    confirm.appendChild(yes); confirm.appendChild(no);
+    card.appendChild(confirm);
+    cancelBtn.addEventListener("click", function () { confirm.classList.add("show"); });
+    no.addEventListener("click", function () { confirm.classList.remove("show"); });
+    yes.addEventListener("click", function () {
+      b.status = "cancelled"; saveBookings();
+      flashOk("myOk", t("cancelledMsg"));
+      renderAppointments();
+    });
+
+    var panel = buildReschedulePanel(b);
+    card.appendChild(panel);
+    reschedBtn.addEventListener("click", function () { panel.classList.toggle("show"); });
+  }
+  return card;
+}
+function buildReschedulePanel(b) {
+  var panel = el("div", "resched");
+  panel.appendChild(el("h3", null, t("reschedTitle")));
+  var errBox = el("div", "form-error");
+  panel.appendChild(errBox);
+  var row = el("div", "row");
+  var f1 = el("div", "field");
+  f1.appendChild(el("label", null, t("newDate")));
+  var dateSel = document.createElement("select");
+  nextDays(7).forEach(function (iso) { var op = el("option", null, fmtDate(iso)); op.value = iso; dateSel.appendChild(op); });
+  dateSel.value = b.date;
+  f1.appendChild(dateSel);
+  row.appendChild(f1);
+  panel.appendChild(row);
+  var f2 = el("div", "field");
+  f2.appendChild(el("label", null, t("newSlot")));
+  var slotGroup = el("div", "slots");
+  f2.appendChild(slotGroup);
+  panel.appendChild(f2);
+  function drawSlots() {
+    slotGroup.textContent = "";
+    SLOTS.forEach(function (s) {
+      var label = el("label", "slot");
+      var input = document.createElement("input");
+      input.type = "radio"; input.name = "rs-" + b.id; input.value = s.id;
+      if (s.id === b.slot) input.checked = true;
+      label.appendChild(input);
+      label.appendChild(el("span", "slot-name", slotName(s.id)));
+      label.appendChild(el("span", "slot-time", s.time));
+      var left = el("span", "slot-left");
+      var n = seatsLeft(b.doctorId, dateSel.value, s.id, b.id);
+      if (n <= 0) { left.textContent = t("slotFull"); label.classList.add("full"); input.disabled = true; }
+      else left.textContent = t("seatsLeft").replace("{n}", n);
+      label.appendChild(left);
+      if (input.checked) label.classList.add("checked");
+      input.addEventListener("change", function () {
+        var all = slotGroup.querySelectorAll(".slot");
+        for (var i = 0; i < all.length; i++) all[i].classList.remove("checked");
+        label.classList.add("checked");
+      });
+      slotGroup.appendChild(label);
+    });
+  }
+  drawSlots();
+  dateSel.addEventListener("change", drawSlots);
+  var btnRow = el("div", "appt-actions");
+  var save = el("button", "btn btn-primary btn-small", t("saveChanges")); save.type = "button"; save.style.width = "auto";
+  var close = el("button", "btn btn-ghost btn-small", t("close")); close.type = "button";
+  btnRow.appendChild(save); btnRow.appendChild(close);
+  panel.appendChild(btnRow);
+  close.addEventListener("click", function () { panel.classList.remove("show"); });
+  save.addEventListener("click", function () {
+    errBox.classList.remove("show");
+    var r = panel.querySelector('input[name="rs-' + b.id + '"]:checked');
+    if (!r) { errBox.textContent = t("errSlot"); errBox.classList.add("show"); return; }
+    if (seatsLeft(b.doctorId, dateSel.value, r.value, b.id) <= 0) { errBox.textContent = t("errSlotFull"); errBox.classList.add("show"); return; }
+    if (dateSel.value === b.date && r.value === b.slot) { panel.classList.remove("show"); return; }
+    var doctor = doctorById(b.doctorId);
+    var tok = nextToken(doctor, dateSel.value, b.id);
+    b.date = dateSel.value; b.slot = r.value;
+    b.token = tok.label; b.tokenSeq = tok.seq;
+    saveBookings();
+    flashOk("myOk", t("rescheduledMsg"));
+    renderAppointments();
+  });
+  return panel;
+}
+
+/* ================= Doctors view ================= */
+function renderDoctors() {
+  var list = $("doctorList"); list.textContent = "";
+  var today = todayISO();
+  DOCTORS.forEach(function (d) {
+    var card = el("div", "doc-card");
+    var head = el("div", "doc-head");
+    var leftBox = el("div");
+    leftBox.appendChild(el("div", "doc-name", d.name));
+    leftBox.appendChild(el("div", "doc-sub", deptName(d.dept) + " · " + d.qual));
+    head.appendChild(leftBox);
+    head.appendChild(el("div", "doc-fee", t("feeWord") + ": ₹" + d.fee));
+    card.appendChild(head);
+    var q = queueCount(d.id, today);
+    var qLine = el("div", "doc-sub", q + " " + t("queueWord") + " · " + t("waitWord") + ": ~" + (q * 10) + " " + (state.lang === "en" || state.lang === "hinglish" ? "min" : ""));
+    qLine.style.marginTop = "4px";
+    card.appendChild(qLine);
+    var grid = el("div", "doc-slots");
+    SLOTS.forEach(function (s) {
+      var booked = activeBookings(d.id, today, s.id, null);
+      var leftSeats = SLOT_CAPACITY - booked;
+      var box = el("div", "doc-slot");
+      box.appendChild(el("span", "ds-name", slotName(s.id) + " · " + s.time));
+      box.appendChild(el("span", "ds-line", booked + "/" + SLOT_CAPACITY + " " + t("bookedWord")));
+      var av = el("span", "ds-avail " + (leftSeats > 0 ? "avail-yes" : "avail-no"),
+        leftSeats > 0 ? leftSeats + " " + t("availableWord") : t("slotFull"));
+      box.appendChild(av);
+      grid.appendChild(box);
+    });
+    card.appendChild(grid);
+    list.appendChild(card);
+  });
+}
+
+/* ================= Reception ================= */
+function tryUnlock() {
+  var err = $("pinError");
+  if ($("pinInput").value === RECEPTION_PIN) {
+    state.reception = true;
+    err.classList.remove("show");
+    $("pinInput").value = "";
+    $("pinBox").classList.add("hidden");
+    $("receptionPanel").classList.remove("hidden");
+    renderReception();
+  } else {
+    err.textContent = t("wrongPin"); err.classList.add("show");
+  }
+}
+function renderReception() {
+  if (!state.reception) return;
+  var list = $("queueList"); list.textContent = "";
+  var today = todayISO();
+  var items = state.bookings.filter(function (b) { return b.date === today && b.status !== "cancelled"; });
+  items.sort(function (a, b) {
+    if (a.doctorId !== b.doctorId) return a.doctorId < b.doctorId ? -1 : 1;
+    var so = { morning: 0, afternoon: 1, evening: 2 };
+    if (so[a.slot] !== so[b.slot]) return so[a.slot] - so[b.slot];
+    return a.tokenSeq - b.tokenSeq;
+  });
+  if (!items.length) { list.appendChild(el("div", "empty", t("noQueue"))); return; }
+  items.forEach(function (b) {
+    var doctor = doctorById(b.doctorId);
+    var row = el("div", "q-row");
+    var who = el("div", "q-who");
+    who.appendChild(el("div", "q-name", b.token + " · " + b.name));
+    var metaText = doctor.name + " · " + deptName(b.dept) + " · " + slotName(b.slot) + " · " + t("age").split(" ")[0] + " " + b.age + (b.mobile ? " · " + b.mobile : "");
+    who.appendChild(el("div", "q-meta", metaText));
+    row.appendChild(who);
+    var right = el("div", "q-actions");
+    right.appendChild(el("span", "pill pill-" + b.status, statusLabel(b.status)));
+    if (b.status === "booked") {
+      var ci = el("button", "btn btn-ghost btn-small", t("checkIn")); ci.type = "button";
+      ci.addEventListener("click", function () { b.status = "checkedin"; saveBookings(); flashOk("recOk", t("checkedInMsg")); renderReception(); });
+      right.appendChild(ci);
+    }
+    if (b.status === "checkedin") {
+      var done = el("button", "btn btn-good btn-small", t("complete")); done.type = "button";
+      done.addEventListener("click", function () { b.status = "completed"; saveBookings(); flashOk("recOk", t("completedMsg")); renderReception(); });
+      right.appendChild(done);
+    }
+    row.appendChild(right);
+    list.appendChild(row);
+  });
+}
+
+/* ================= Language ================= */
+function setLanguage(lang) {
+  if (!I18N[lang]) lang = "en";
+  state.lang = lang;
+  try { localStorage.setItem(LS_LANG, lang); } catch (e) { /* ignore */ }
+  var keep = { h: $("fHospital").value, d: $("fDept").value, doc: $("fDoctor").value, dt: $("fDate").value };
+  applyStaticI18n();
+  buildStaticSelects();
+  if (keep.h) $("fHospital").value = keep.h;
+  if (keep.d) { $("fDept").value = keep.d; buildDoctorSelect(); }
+  if (keep.doc) { $("fDoctor").value = keep.doc; updateDoctorMeta(); }
+  if (keep.dt) $("fDate").value = keep.dt;
+  renderSlots();
+  if (state.lastTicketId) {
+    for (var i = 0; i < state.bookings.length; i++) if (state.bookings[i].id === state.lastTicketId) renderTicket(state.bookings[i]);
+  }
+  var active = document.querySelector("section.view.active");
+  if (active) showView(active.id.replace("view-", ""));
+}
+
+/* ================= Init ================= */
+function init() {
+  var tabs = document.querySelectorAll("nav.tabs button");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener("click", function () { showView(this.getAttribute("data-view")); });
+  }
+  $("langSelect").addEventListener("change", function () { setLanguage(this.value); });
+  $("fDept").addEventListener("change", buildDoctorSelect);
+  $("fDoctor").addEventListener("change", updateDoctorMeta);
+  $("fDate").addEventListener("change", renderSlots);
+  $("bookForm").addEventListener("submit", handleBooking);
+  $("bookAnother").addEventListener("click", function () {
+    $("ticketWrap").classList.remove("show");
+    $("bookForm").reset();
+    buildDoctorSelect(); renderSlots();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("goMy").addEventListener("click", function () { showView("my"); });
+  $("searchInput").addEventListener("input", renderAppointments);
+  $("statusFilter").addEventListener("change", renderAppointments);
+  $("dateFilter").addEventListener("change", renderAppointments);
+  $("pinBtn").addEventListener("click", tryUnlock);
+  $("pinInput").addEventListener("keydown", function (e) { if (e.key === "Enter") tryUnlock(); });
+  $("lockBtn").addEventListener("click", function () {
+    state.reception = false;
+    $("receptionPanel").classList.add("hidden");
+    $("pinBox").classList.remove("hidden");
+  });
+
+  applyStaticI18n();
+  buildStaticSelects();
+  renderSlots();
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
